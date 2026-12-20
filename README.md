@@ -1,47 +1,84 @@
 # LifePilot AI
 
-A 100% static, lightweight, general-purpose AI chatbot powered directly by the **Google Gemini REST API** — built with HTML5, CSS3, and Vanilla JavaScript, ready for **GitHub Pages**.
+A lightweight, 100% static AI chatbot powered by the Google Gemini API. Built using HTML, CSS and Vanilla JavaScript, with no backend or database.
 
-Live URL (when deployed): `https://maseera-24.github.io/LifePilot-AI/`
+**Live URL:** https://maseera-24.github.io/LifePilot-AI/
 
 ## Features
 
-- **100% Static & Serverless**: No Python, Node.js, or database required.
-- **Direct Gemini REST Streaming**: Real-time SSE streaming (`streamGenerateContent?alt=sse`) with `AbortController` stop generation.
-- **BYOK (Bring Your Own Key)**: Enter your Gemini API key in the Settings modal; kept in JavaScript memory only for the current tab.
-- **Multi-Turn Context**: Bounded conversation history sent per request.
-- **Local Chat History**: Conversations and titles saved in `localStorage` with New Chat, switch, delete, and Clear All.
-- **Markdown & Code Blocks**: Safe HTML-escaped Markdown rendering with headings, lists, tables, links, and copyable code blocks.
-- **Dark & Light Themes**: Refined dark-first UI with optional light theme.
-- **Responsive Design**: Collapsible desktop sidebar and slide-in mobile drawer.
+- 100% static and serverless architecture.
+- Direct Gemini REST API integration.
+- Real-time response streaming using Server-Sent Events (SSE).
+- Stop generation using AbortController.
+- Bring Your Own Key (BYOK): users provide their own Gemini API key.
+- Multi-turn conversation context.
+- Local chat history using browser localStorage.
+- Markdown and code block rendering.
+- Dark and light themes.
+- Responsive desktop and mobile interface.
 
-## Technologies
+## Technology Stack
 
 - HTML5
 - CSS3
 - Vanilla JavaScript (ES6+)
-- Google Gemini REST API (`v1beta`)
+- Google Gemini REST API
 
-## How to Run Locally
+## Run Locally
 
-Because this is a 100% static site, you can open `index.html` directly in your browser or serve it with any static file server (e.g. VS Code Live Server).
+1. Clone or download this repository.
+2. Open the project folder.
+3. Open `index.html` in a browser.
 
-## How to Configure a Gemini API Key
+Alternatively, use VS Code Live Server.
 
-1. Get a free or paid API key from [Google AI Studio](https://aistudio.google.com/apikey).
-2. Open **Settings & API Key** in LifePilot AI.
-3. Paste your key, click **Connect / Save Key** (and optionally **Test Connection**).
+## Configure Gemini API
 
-## API Key Security Warning
+1. Visit https://aistudio.google.com/apikey.
+2. Generate your own Gemini API key.
+3. Open LifePilot AI.
+4. Navigate to Settings and API Key.
+5. Enter your key and connect.
 
-This is a **100% static frontend application** with no backend server. Requests go directly from your browser to Google's Gemini API:
+## Security Warning
 
-- Your API key is held **only in JavaScript memory** for the active tab and is never saved to `localStorage`, `sessionStorage`, cookies, or source code.
-- Because all requests run in the browser, anyone can inspect their own browser's network requests. **Never hardcode a shared developer API key** into a public static site. Each visitor should use their own Gemini API key and monitor their Google API usage.
+LifePilot AI is a static frontend application. Gemini requests are sent directly from the browser.
 
-## GitHub Pages Deployment
+- API keys are held in JavaScript memory for the active tab.
+- Keys are not intentionally saved in localStorage, sessionStorage or cookies.
+- Never hardcode a shared API key in public source code.
+- Each user should provide their own API key.
+- Users are responsible for monitoring their own API usage.
 
-1. Push this repository to `https://github.com/maseera-24/LifePilot-AI`.
-2. In GitHub, go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
-4. Your site will be live at `https://maseera-24.github.io/LifePilot-AI/`.
+A static frontend cannot completely hide an API key from the person using that browser.
+
+## Deployment — GitHub Pages
+
+1. Push the project to the GitHub repository.
+2. Open repository Settings.
+3. Select Pages.
+4. Choose Deploy from a branch.
+5. Select `main` as the branch.
+6. Select `/ (root)` as the folder.
+7. Click Save.
+
+Your website will be available at:
+
+https://maseera-24.github.io/LifePilot-AI/
+
+## Project Structure
+
+```text
+LifePilot-AI/
+├── index.html
+├── style.css
+├── script.js
+├── assets/
+│   └── logo.svg
+├── README.md
+└── .gitignore
+```
+
+## Important
+
+This version intentionally does not use Flask, Python, Node.js, SQLite, MongoDB or any backend server. It is designed to remain lightweight and compatible with GitHub Pages.
