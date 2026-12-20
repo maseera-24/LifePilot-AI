@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifePilot AI 2.0 — Productivity &amp; Study Assistant</title>
+  <!-- Prevent theme flash before stylesheet paints -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lifepilot_theme");
+        var theme = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 8.2L21 11L14.8 13.8L12 20L9.2 13.8L3 11L9.2 8.2L12 2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">LifePilot AI</span>
+          <span class="brand-tag">2.0 Workspace</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button type="button" class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AI Assistant</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>My Tasks</span>
+        </button>
+        <button type="button" class="nav-item" data-view="planner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Study Planner</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-mini" id="sidebarStreak" title="Current completion streak">
+          <span class="streak-flame" aria-hidden="true">&#128293;</span>
+          <span id="sidebarStreakText">0 day streak</span>
+        </div>
+        <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="Toggle dark or light mode">
+          <span id="themeIcon" aria-hidden="true">&#9790;</span>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Overview</h1>
+            <p class="page-date" id="pageDate"></p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill" id="statusPill" aria-live="polite">
+            <span class="status-dot"></span>
+            <span id="statusText">Ready</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Notification Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- ===================== VIEW 1: OVERVIEW ===================== -->
+      <section class="view active" id="view-overview" aria-label="Overview">
+        <div class="hero-card">
+          <div>
+            <h2>Welcome back to LifePilot AI</h2>
+            <p>Manage tasks, generate realistic study schedules, and track your real productivity streaks — all backed by SQLite.</p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-jump="assistant">Ask AI Assistant</button>
+            <button type="button" class="btn-outline" data-jump="tasks">Add Task</button>
+            <button type="button" class="btn-outline" data-jump="planner">Plan Study</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Completion Rate</span>
+            <strong class="kpi-value" id="ovCompletion">0%</strong>
+            <div class="progress-track"><div class="progress-fill" id="ovProgressBar" style="width: 0%"></div></div>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Pending Tasks</span>
+            <strong class="kpi-value" id="ovPending">0</strong>
+            <span class="kpi-sub" id="ovOverdueSub">0 overdue</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Current Streak</span>
+            <strong class="kpi-value" id="ovStreak">0 days</strong>
+            <span class="kpi-sub" id="ovLongestSub">Best: 0 days</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Completed Today</span>
+            <strong class="kpi-value" id="ovCompletedToday">0</strong>
+            <span class="kpi-sub" id="ovTotalSub">0 total tasks</span>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="card-head">
+              <h3>Pending Tasks</h3>
+              <button type="button" class="link-btn" data-jump="tasks">View all &rarr;</button>
+            </div>
+            <ul class="compact-list" id="ovPendingList">
+              <li class="empty-state">No pending tasks. You're all caught up!</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Today's Study Plan</h3>
+              <button type="button" class="link-btn" data-jump="planner">Open Planner &rarr;</button>
+            </div>
+            <div id="ovTodayPlan">
+              <p class="empty-state">No study plan saved for today yet.</p>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Upcoming &amp; Overdue Deadlines</h3>
+          </div>
+          <ul class="compact-list" id="ovDeadlinesList">
+            <li class="empty-state">No tasks with due dates yet.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- ===================== VIEW 2: AI ASSISTANT ===================== -->
+      <section class="view" id="view-assistant" aria-label="AI Assistant">
+        <div class="assistant-grid">
+          <div class="card chat-shell">
+            <div class="chat-head">
+              <div>
+                <h3>Gemini Multi-Tool Agent</h3>
+                <p class="muted">Persistent session memory &middot; 11 approved tools</p>
+              </div>
+              <button type="button" class="btn-outline btn-sm" id="newChatBtn">New Chat</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"></div>
+
+            <form class="chat-composer" id="chatForm" novalidate>
+              <textarea
+                id="messageInput"
+                rows="1"
+                maxlength="2000"
+                placeholder="Ask to add/edit tasks, plan study time, or check your streak..."
+                aria-label="Message LifePilot AI"
+              ></textarea>
+              <button type="submit" class="btn-primary btn-send" id="sendBtn">Send</button>
+            </form>
+            <p class="composer-hint">Press <strong>Enter</strong> to send &middot; <strong>Shift + Enter</strong> for new line</p>
+          </div>
+
+          <aside class="card suggestions-card">
+            <h3>Suggested Prompts</h3>
+            <p class="muted">Try multi-step tool calling:</p>
+            <div class="suggestions-list">
+              <button type="button" class="suggestion-btn" data-prompt="Add a high-priority task to revise DBMS tomorrow.">
+                Add a high-priority task to revise DBMS tomorrow.
+              </button>
+              <button type="button" class="suggestion-btn" data-prompt="Show my pending tasks.">
+                Show my pending tasks.
+              </button>
+              <button type="button" class="suggestion-btn" data-prompt="Show my pending tasks and create a study plan for tomorrow based on them with 3 hours available.">
+                Plan tomorrow from my pending tasks (3 hrs).
+              </button>
+              <button type="button" class="suggestion-btn" data-prompt="Mark task 1 as completed.">
+                Mark task 1 as completed.
+              </button>
+              <button type="button" class="suggestion-btn" data-prompt="How productive was I this week and what is my current streak?">
+                Check weekly productivity &amp; streak.
+              </button>
+              <button type="button" class="suggestion-btn" data-prompt="Show my study plan for tomorrow.">
+                Show my study plan for tomorrow.
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW 3: MY TASKS ===================== -->
+      <section class="view" id="view-tasks" aria-label="My Tasks">
+        <article class="card">
+          <div class="card-head">
+            <h3 id="taskFormTitle">Add New Task</h3>
+            <button type="button" class="link-btn hidden" id="cancelEditBtn">Cancel edit</button>
+          </div>
+          <form class="task-form" id="taskForm">
+            <input type="hidden" id="editTaskId" value="" />
+            <div class="form-row">
+              <div class="field field-wide">
+                <label for="taskTitleInput">Title *</label>
+                <input type="text" id="taskTitleInput" maxlength="200" placeholder="e.g. Complete Python assignment" required />
+              </div>
+              <div class="field">
+                <label for="taskPriorityInput">Priority</label>
+                <select id="taskPriorityInput">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="taskCategoryInput">Category</label>
+                <input type="text" id="taskCategoryInput" maxlength="50" placeholder="study, coding..." value="general" />
+              </div>
+              <div class="field">
+                <label for="taskDueInput">Due Date</label>
+                <input type="date" id="taskDueInput" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field field-wide">
+                <label for="taskDescInput">Description</label>
+                <input type="text" id="taskDescInput" maxlength="1000" placeholder="Optional details or notes" />
+              </div>
+              <div class="field field-action">
+                <button type="submit" class="btn-primary" id="taskSubmitBtn">Add Task</button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="filters-bar">
+            <input type="search" id="taskSearch" placeholder="Search title or description..." aria-label="Search tasks" />
+            <select id="filterStatus" aria-label="Filter by status">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="filterPriority" aria-label="Filter by priority">
+              <option value="all">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="filterCategory" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="sortTasks" aria-label="Sort tasks">
+              <option value="id:asc">Order Added</option>
+              <option value="due_date:asc">Due Date (Soonest)</option>
+              <option value="priority:asc">Priority (High First)</option>
+              <option value="created_at:desc">Newest First</option>
+              <option value="title:asc">Title (A–Z)</option>
+            </select>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="filterOverdue" />
+              <span>Overdue only</span>
+            </label>
+          </div>
+
+          <div class="card-head compact-head">
+            <span class="muted" id="tasksResultCount">0 tasks</span>
+          </div>
+          <ul class="task-manager-list" id="tasksFullList">
+            <li class="empty-state">No tasks match your filters.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- ===================== VIEW 4: STUDY PLANNER ===================== -->
+      <section class="view" id="view-planner" aria-label="Study Planner">
+        <div class="two-col planner-layout">
+          <article class="card">
+            <h3>Create Study Plan</h3>
+            <p class="muted">Validated automatically for no overlaps, breaks, and total duration &le; available hours.</p>
+            <form id="plannerForm" class="stack-form">
+              <div class="form-row">
+                <div class="field">
+                  <label for="planDate">Date *</label>
+                  <input type="date" id="planDate" required />
+                </div>
+                <div class="field">
+                  <label for="planHours">Available Hours *</label>
+                  <input type="number" id="planHours" min="0.5" max="12" step="0.5" value="3" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="planPref">Preferred Slot</label>
+                  <select id="planPref">
+                    <option value="morning">Morning (09:00)</option>
+                    <option value="afternoon">Afternoon (14:00)</option>
+                    <option value="evening">Evening (18:00)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="planStartTime">Custom Start (optional)</label>
+                  <input type="time" id="planStartTime" />
+                </div>
+              </div>
+
+              <div class="subjects-section">
+                <div class="card-head compact-head">
+                  <label>Subjects &amp; Priorities *</label>
+                  <button type="button" class="link-btn" id="addSubjectBtn">+ Add Subject</button>
+                </div>
+                <div id="subjectsContainer" class="subjects-list"></div>
+              </div>
+
+              <label class="checkbox-inline">
+                <input type="checkbox" id="planUseAi" />
+                <span>Use Gemini to personalize session objectives (optional API call)</span>
+              </label>
+
+              <button type="submit" class="btn-primary" id="generatePlanBtn">Generate &amp; Save Plan</button>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Saved Study Plans</h3>
+              <span class="muted" id="plansCount">0 plans</span>
+            </div>
+            <div id="savedPlansList" class="plans-list">
+              <p class="empty-state">No study plans saved yet.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW 5: ANALYTICS ===================== -->
+      <section class="view" id="view-analytics" aria-label="Analytics">
+        <div class="period-bar">
+          <h3>Productivity Insights</h3>
+          <div class="pill-group" role="tablist" aria-label="Time period">
+            <button type="button" class="pill-btn" data-period="today">Today</button>
+            <button type="button" class="pill-btn active" data-period="week">7 Days</button>
+            <button type="button" class="pill-btn" data-period="month">30 Days</button>
+            <button type="button" class="pill-btn" data-period="all">All Time</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Tasks</span>
+            <strong class="kpi-value" id="anTotal">0</strong>
+            <span class="kpi-sub" id="anRate">0% completed</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Completed (Period)</span>
+            <strong class="kpi-value" id="anPeriodDone">0</strong>
+            <span class="kpi-sub" id="anDoneAll">0 total done</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Pending / Overdue</span>
+            <strong class="kpi-value" id="anPending">0</strong>
+            <span class="kpi-sub" id="anOverdue">0 overdue</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Streak</span>
+            <strong class="kpi-value" id="anCurrentStreak">0 days</strong>
+            <span class="kpi-sub" id="anLongestStreak">Longest: 0 days</span>
+          </article>
+        </div>
+
+        <div class="charts-grid">
+          <article class="card">
+            <h3>Daily Completed (Last 7 Days)</h3>
+            <div id="chartDailyBars" class="chart-box"></div>
+          </article>
+          <article class="card">
+            <h3>Completed vs. Pending</h3>
+            <div id="chartDonut" class="chart-box donut-box"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h3>30-Day Productivity Trend</h3>
+          <div id="chartTrendLine" class="chart-box"></div>
+        </article>
+
+        <div class="two-col">
+          <article class="card">
+            <h3>Completed Task History</h3>
+            <ul class="compact-list" id="anCompletedList">
+              <li class="empty-state">No completed tasks in this period yet.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Tasks by Category</h3>
+            <div id="anCategories" class="category-bars">
+              <p class="empty-state">No categories yet.</p>
+            </div>
+          </article>
+        </div>
+        <p class="muted footnote" id="streakRuleNote"></p>
+      </section>
+
+      <!-- ===================== VIEW 6: SETTINGS ===================== -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <div class="two-col">
+          <article class="card">
+            <h3>Appearance</h3>
+            <p class="muted">Theme preference is saved locally in your browser.</p>
+            <div class="setting-row">
+              <div>
+                <strong>Color Theme</strong>
+                <p class="muted small">Switch between clean Light mode and Navy Dark mode.</p>
+              </div>
+              <button type="button" class="btn-outline" id="settingsThemeBtn">Switch Theme</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Conversation Memory</h3>
+            <p class="muted">Resets recent chat messages stored for your session. Your tasks and study plans stay safe.</p>
+            <div class="setting-row">
+              <div>
+                <strong>Reset Chat History</strong>
+                <p class="muted small">Clears your current session's SQLite chat history.</p>
+              </div>
+              <button type="button" class="btn-danger" id="settingsResetChatBtn">Reset Chat</button>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h3>About LifePilot AI 2.0</h3>
+          <ul class="info-list">
+            <li><strong>Architecture:</strong> Python Flask + built-in SQLite + Vanilla HTML/CSS/JS</li>
+            <li><strong>AI Engine:</strong> Official <code>google-genai</code> SDK (server-side API key only, never exposed to browser)</li>
+            <li><strong>Charts:</strong> Zero-dependency inline SVG charts (no external charting library)</li>
+            <li><strong>Resource Efficiency:</strong> Zero continuous polling; deterministic CRUD, planner validation &amp; analytics use 0 AI API calls</li>
+            <li><strong>Storage Note:</strong> Local persistence uses <code>instance/lifepilot.db</code>. On Render, attach a Persistent Disk and set <code>LIFEPILOT_DB_PATH</code> for data to survive redeploys.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
