@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifePilot AI — General-Purpose AI Chatbot</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lifepilot_theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Chat navigation">
+      <div class="sidebar-top">
+        <div class="brand">
+          <img src="assets/logo.svg" alt="LifePilot AI" class="brand-logo" width="28" height="28" />
+          <span class="brand-name">LifePilot AI</span>
+        </div>
+        <button type="button" class="icon-btn" id="collapseSidebarBtn" title="Collapse sidebar" aria-label="Collapse sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button type="button" class="new-chat-btn" id="newChatBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-header">
+          <span>Chat History</span>
+          <button type="button" class="text-btn danger-text" id="clearAllBtn" title="Clear all conversations">Clear all</button>
+        </div>
+        <ul class="history-list" id="historyList" aria-label="Previous conversations"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-footer-btn" id="openSettingsBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings &amp; API Key</span>
+        </button>
+        <button type="button" class="sidebar-footer-btn" id="sidebarThemeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="sidebarThemeLabel">Light mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <div class="main-area">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="icon-btn" id="expandSidebarBtn" title="Open sidebar" aria-label="Open sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="header-title">LifePilot AI</span>
+          <span class="model-badge" id="modelBadge">gemini-2.5-flash</span>
+        </div>
+        <div class="header-right">
+          <button type="button" class="status-pill disconnected" id="apiStatusBtn" title="Configure Gemini API Key">
+            <span class="status-dot"></span>
+            <span id="apiStatusText">No API Key</span>
+          </button>
+          <button type="button" class="icon-btn" id="headerNewChatBtn" title="New Chat" aria-label="New Chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="headerThemeBtn" title="Toggle theme" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="chat-viewport" id="chatViewport">
+        <!-- Welcome Screen -->
+        <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome">
+          <div class="welcome-icon">
+            <img src="assets/logo.svg" alt="" width="44" height="44" />
+          </div>
+          <h1 class="welcome-title">Your AI companion, ready when you are.</h1>
+          <p class="welcome-subtitle">
+            Ask anything — from coding and debugging to writing, learning, and brainstorming.
+          </p>
+          <div class="suggestions-grid">
+            <button type="button" class="suggestion-card" data-prompt="Explain a complex topic in simple terms: how does HTTPS encryption work?">
+              <span class="suggestion-title">Explain a complex topic</span>
+              <span class="suggestion-desc">Break down how HTTPS encryption works</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Help me write a clear, professional email to follow up on a project.">
+              <span class="suggestion-title">Help me write something</span>
+              <span class="suggestion-desc">Draft a clear, professional follow-up email</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Help me debug my code: why might an async JavaScript function return undefined?">
+              <span class="suggestion-title">Debug my code</span>
+              <span class="suggestion-desc">Troubleshoot async JavaScript issues</span>
+            </button>
+            <button type="button" class="suggestion-card" data-prompt="Help me brainstorm 5 creative web app project ideas for my portfolio.">
+              <span class="suggestion-title">Help me brainstorm ideas</span>
+              <span class="suggestion-desc">Generate creative portfolio project ideas</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Messages -->
+        <div class="chat-messages hidden" id="chatMessages" role="log" aria-live="polite"></div>
+      </main>
+
+      <!-- Bottom Composer -->
+      <footer class="composer-wrap">
+        <form class="composer-box" id="chatForm" novalidate>
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="8000"
+            placeholder="Message LifePilot AI..."
+            aria-label="Message LifePilot AI"
+          ></textarea>
+          <div class="composer-actions">
+            <button type="button" class="stop-btn hidden" id="stopBtn" title="Stop generating">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              <span>Stop</span>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" disabled title="Send message" aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </form>
+        <p class="composer-note">AI can make mistakes. Verify important information.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings & API Key Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings &amp; Gemini API Key</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="apiKeyInput">Google Gemini API Key (BYOK)</label>
+          <div class="input-row">
+            <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key..." autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn-secondary" id="toggleKeyVisBtn">Show</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="saveKeyBtn">Connect / Save Key</button>
+            <button type="button" class="btn-secondary" id="testKeyBtn">Test Connection</button>
+            <button type="button" class="btn-danger" id="clearKeyBtn">Disconnect</button>
+          </div>
+          <p class="help-text" id="keyStatusMsg"></p>
+          <div class="security-note">
+            <strong>Security Notice:</strong> Your API key is kept in JavaScript memory only for this tab and is never saved to localStorage, cookies, or any server. Requests go directly from your browser to Google's Gemini API.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect">Gemini Model</label>
+          <select id="modelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; balanced)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra-lightweight)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Complex reasoning)</option>
+          </select>
+        </div>
+
+        <div class="form-group row-between">
+          <div>
+            <strong>Theme</strong>
+            <p class="help-text">Switch between dark and light appearance</p>
+          </div>
+          <button type="button" class="btn-secondary" id="modalThemeBtn">Toggle Theme</button>
+        </div>
+
+        <div class="form-group row-between">
+          <div>
+            <strong>Chat History</strong>
+            <p class="help-text">Remove all saved conversations from this browser</p>
+          </div>
+          <button type="button" class="btn-danger" id="modalClearHistoryBtn">Clear All</button>
+        </div>
+
+        <div class="app-info">
+          LifePilot AI &middot; 100% Static Browser Client &middot; Powered by Google Gemini REST API
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
